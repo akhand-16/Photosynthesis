@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NCERT Infinite Flowchart: Photosynthesis → Respiration (CO₂ to 38 ATP)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #090d16;
+      --grid-dot: rgba(148, 163, 184, 0.16);
+      --surface-card: #111827;
+      --surface-card-hover: #172033;
+      --surface-ui: rgba(15, 23, 42, 0.9);
+      --border-subtle: rgba(148, 163, 184, 0.24);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --edge-stroke: #cbd5e1;
+      --edge-label-bg: #0f172a;
+      --edge-label-border: rgba(148, 163, 184, 0.35);
+      --zone-bg: rgba(15, 23, 42, 0.42);
+    }
+
+    html.light {
+      --bg-canvas: #f8fafc;
+      --grid-dot: rgba(15, 23, 42, 0.14);
+      --surface-card: #ffffff;
+      --surface-card-hover: #f1f5f9;
+      --surface-ui: rgba(255, 255, 255, 0.92);
+      --border-subtle: rgba(15, 23, 42, 0.18);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --edge-stroke: #334155;
+      --edge-label-bg: #ffffff;
+      --edge-label-border: rgba(15, 23, 42, 0.25);
+      --zone-bg: rgba(241, 245, 249, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      user-select: none;
+      touch-action: none;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Infinite Viewport & Blueprint Grid */
+    #viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      cursor: grab;
+      background-color: var(--bg-canvas);
+    }
+
+    #viewport.grabbing {
+      cursor: grabbing;
+    }
+
+    #grid-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(circle, var(--grid-dot) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+    }
+
+    #world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6000px;
+      height: 3200px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    #world.smooth-camera {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Zone Containers */
+    .zone-box {
+      position: absolute;
+      border-radius: 20px;
+      border: 2px dashed var(--border-subtle);
+      background: var(--zone-bg);
+      pointer-events: none;
+    }
+
+    .zone-header {
+      position: absolute;
+      top: -18px;
+      left: 22px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .zone-sub {
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    /* Flowchart Nodes */
+    .flow-node {
+      position: absolute;
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      z-index: 10;
+    }
+
+    .flow-node:hover {
+      transform: translateY(-2px);
+      background: var(--surface-card-hover);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+      z-index: 20;
+    }
+
+    .flow-node.selected {
+      outline: 3px solid #38bdf8;
+      outline-offset: 2px;
+      z-index: 25;
+    }
+
+    .flow-node.search-match {
+      outline: 3px solid #facc15;
+      outline-offset: 3px;
+      box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.22), 0 12px 28px rgba(0, 0, 0, 0.4);
+      z-index: 30;
+    }
+
+    .flow-node.search-dim {
+      opacity: 0.28;
+    }
+
+    /* Semantic Accent Left/Top Borders */
+    .accent-chloro { border-left: 5px solid #22c55e; }
+    .accent-light  { border-left: 5px solid #eab308; }
+    .accent-chemi  { border-left: 5px solid #06b6d4; }
+    .accent-calvin { border-left: 5px solid #10b981; }
+    .accent-c4     { border-left: 5px solid #84cc16; }
+    .accent-photo  { border-left: 5px solid #f43f5e; }
+    .accent-bridge { border: 2px solid #f59e0b; box-shadow: 0 0 24px rgba(245, 158, 11, 0.18); }
+    .accent-glyco  { border-left: 5px solid #38bdf8; }
+    .accent-ferm   { border-left: 5px solid #f97316; }
+    .accent-tca    { border-left: 5px solid #a855f7; }
+    .accent-ets    { border-left: 5px solid #ec4899; }
+    .accent-atp    { border: 2px solid #facc15; box-shadow: 0 0 24px rgba(250, 204, 21, 0.16); }
+
+    .node-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-muted);
+    }
+
+    .node-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+
+    .node-body {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .node-body ul {
+      margin: 4px 0 0 0;
+      padding-left: 16px;
+    }
+
+    .node-body li {
+      margin-bottom: 2px;
+    }
+
+    /* SVG Edges Layer */
+    #edges-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6000px;
+      height: 3200px;
+      pointer-events: none;
+      z-index: 5;
+      overflow: visible;
+    }
+
+    .edge-path {
+      fill: none;
+      stroke: var(--edge-stroke);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.85;
+    }
+
+    .edge-path.dashed {
+      stroke-dasharray: 7 5;
+    }
+
+    .edge-path.highlight {
+      stroke: #38bdf8;
+      stroke-width: 3;
+      opacity: 1;
+    }
+
+    .edge-label-pill {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: var(--edge-label-bg);
+      border: 1px solid var(--edge-label-border);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 8;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Floating UI Chrome */
+    .ui-panel {
+      background: var(--surface-ui);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .ui-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .ui-btn:hover {
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-primary);
+    }
+
+    .ui-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .kbd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--text-muted);
+    }
+
+    /* Comparison Table inside C3 vs C4 Node */
+    .ncert-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin-top: 6px;
+    }
+
+    .ncert-table th, .ncert-table td {
+      border: 1px solid var(--border-subtle);
+      padding: 4px 6px;
+      text-align: left;
+    }
+
+    .ncert-table th {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    /* Minimap */
+    #minimap-container {
+      position: fixed;
+      right: 16px;
+      bottom: 68px;
+      width: 240px;
+      height: 128px;
+      border-radius: 14px;
+      overflow: hidden;
+      z-index: 40;
+      cursor: crosshair;
+    }
+
+    #minimap-viewport {
+      position: absolute;
+      border: 2px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.18);
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    /* Custom Scrollbar for Detail Drawer */
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- INFINITE CANVAS VIEWPORT -->
+  <div id="viewport">
+    <div id="grid-bg"></div>
+    <div id="world">
+      <svg id="edges-svg" viewBox="0 0 6000 3200">
+        <defs>
+          <marker id="arrow-default" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--edge-stroke)" />
+          </marker>
+          <marker id="arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#facc15" />
+          </marker>
+          <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" />
+          </marker>
+          <marker id="arrow-pink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#ec4899" />
+          </marker>
+          <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+          </marker>
+        </defs>
+      </svg>
+      <div id="zones-layer"></div>
+      <div id="edge-labels-layer"></div>
+      <div id="nodes-layer"></div>
+    </div>
+  </div>
+
+  <!-- TOP FLOATING TOOLBAR -->
+  <div id="top-toolbar" class="fixed top-3 left-3 right-3 z-50 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <!-- Brand & Search -->
+    <div class="ui-panel rounded-2xl px-3 py-2 flex items-center gap-3 pointer-events-auto shadow-xl">
+      <div class="flex items-center gap-2 pr-2 border-r border-slate-500/30">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span class="text-xs sm:text-sm font-extrabold tracking-tight">NCERT CO₂ → 38 ATP</span>
+      </div>
+      <div class="relative flex items-center">
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Search NCERT terms... (/)"
+          class="bg-transparent text-xs sm:text-sm outline-none w-40 sm:w-56 placeholder:text-slate-400"
+        />
+        <span id="search-count" class="text-[11px] font-mono-code text-amber-400 ml-1 hidden"></span>
+        <button id="search-clear" class="ml-1 text-slate-400 hover:text-white hidden text-xs px-1" title="Clear search">✕</button>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="ui-panel rounded-2xl px-2 py-1.5 flex items-center gap-1 pointer-events-auto shadow-xl">
+      <button id="btn-zoom-out" class="ui-btn" title="Zoom Out (-)">−</button>
+      <span id="zoom-display" class="font-mono-code text-xs font-semibold px-1.5 min-w-[46px] text-center">100%</span>
+      <button id="btn-zoom-in" class="ui-btn" title="Zoom In (+)">+</button>
+      <div class="w-px h-5 bg-slate-500/30 mx-1"></div>
+      <button id="btn-fit" class="ui-btn" title="Fit All (0)">Fit <span class="kbd">0</span></button>
+      <button id="btn-theme" class="ui-btn" title="Toggle Theme (T)">Theme <span class="kbd">T</span></button>
+      <button id="btn-minimap" class="ui-btn active" title="Toggle Minimap (M)">Map <span class="kbd">M</span></button>
+      <button id="btn-hide-ui" class="ui-btn" title="Hide/Show UI (H)">Hide <span class="kbd">H</span></button>
+    </div>
+  </div>
+
+  <!-- MINI RESTORE BUTTON WHEN UI IS HIDDEN -->
+  <button id="btn-restore-ui" class="ui-panel fixed top-3 right-3 z-50 px-3 py-2 rounded-xl text-xs font-bold shadow-xl hidden cursor-pointer">
+    Show UI <span class="kbd ml-1">H</span>
+  </button>
+
+  <!-- BOTTOM QUICK-JUMP SECTION BAR (0 - 9) -->
+  <div id="bottom-bar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 max-w-[96vw] pointer-events-auto">
+    <div class="ui-panel rounded-2xl px-2 py-1.5 flex items-center gap-1 overflow-x-auto thin-scroll shadow-xl">
+      <button data-zone="0" class="zone-jump ui-btn whitespace-nowrap"><span class="kbd">0</span> Overview</button>
+      <button data-zone="1" class="zone-jump ui-btn whitespace-nowrap"><span class="kbd">1</span> Pigments</button>
+      <button data-zone="2" class="zone-jump ui-btn whitespace-nowrap"><span class="kbd">2</span> Light Rxns</button>
+      <button data-zone="3" class="zone-jump ui-btn whitespace-nowrap"><span class="kbd">3</span> Chemiosmosis</button>
+      <button data-zone="4" class="zone-jump ui-btn whitespace-nowrap"><span class="kbd">4</span> Calvin (C3)</button>
+      <button data-zone="5" class="zone-jump ui-btn whitespace-nowrap"><span class="kbd">5</span> C4 Pathway</button>
+      <button data-zone="6" class="zone-jump ui-btn whitespace-nowrap"><span class="kbd">6</span> Glycolysis</button>
+      <button data-zone="7" class="zone-jump ui-btn whitespace-nowrap"><span class="kbd">7</span> Fermentation</button>
+      <button data-zone="8" class="zone-jump ui-btn whitespace-nowrap"><span class="kbd">8</span> Link & TCA</button>
+      <button data-zone="9" class="zone-jump ui-btn whitespace-nowrap"><span class="kbd">9</span> ETS & 38 ATP</button>
+    </div>
+  </div>
+
+  <!-- MINIMAP -->
+  <div id="minimap-container" class="ui-panel shadow-2xl hidden sm:block">
+    <svg id="minimap-svg" viewBox="0 0 6000 3200" class="w-full h-full"></svg>
+    <div id="minimap-viewport"></div>
+  </div>
+
+  <!-- INTERACTIVE NODE DETAIL CARD -->
+  <div id="detail-card" class="ui-panel fixed top-16 right-3 w-[340px] max-w-[calc(100vw-24px)] max-h-[72vh] rounded-2xl p-4 shadow-2xl z-50 hidden flex-col">
+    <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-500/25">
+      <div>
+        <div id="detail-badge" class="text-[10px] font-bold uppercase tracking-wider text-sky-400 mb-0.5"></div>
+        <h3 id="detail-title" class="text-sm font-extrabold leading-snug"></h3>
+      </div>
+      <button id="detail-close" class="ui-btn !p-1.5 text-xs" title="Close (Esc)">✕</button>
+    </div>
+    <div id="detail-content" class="mt-3 text-xs leading-relaxed space-y-2.5 overflow-y-auto thin-scroll pr-1"></div>
+    <div class="mt-3 pt-2 border-t border-slate-500/20 flex items-center justify-between text-[11px] text-slate-400">
+      <span>Strictly NCERT Ch. 11 & 12</span>
+      <span>Press <span class="kbd">Esc</span> to close</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STRICT NCERT DATA MODEL (ZONES, NODES, EDGES)
+    // =========================================================================
+
+    const WORLD_W = 6000;
+    const WORLD_H = 3200;
+
+    const ZONES = [
+      { id: 1, label: 'Zone 1: Photosynthesis Overview & Pigments', sub: 'Chloroplast — Mesophyll Cells', x: 60, y: 100, w: 690, h: 860, color: '#22c55e' },
+      { id: 2, label: 'Zone 2: Light Reactions (Photochemical Phase)', sub: 'Membrane System: Grana & Stroma Lamellae', x: 820, y: 100, w: 1270, h: 860, color: '#eab308' },
+      { id: 3, label: 'Zone 3: Chemiosmotic Hypothesis', sub: 'Thylakoid Membrane, Lumen (High H+) & Stroma (Low H+)', x: 2160, y: 100, w: 890, h: 860, color: '#06b6d4' },
+      { id: 4, label: 'Zone 4: Dark Reactions — Calvin Cycle (C3) & Photorespiration', sub: 'Chloroplast Stroma (Mesophyll in C3; Bundle Sheath in C4)', x: 3120, y: 100, w: 1220, h: 1120, color: '#10b981' },
+      { id: 5, label: 'Zone 5: C4 Pathway (Hatch & Slack) + C3 vs C4', sub: 'Kranz Anatomy: Mesophyll & Bundle Sheath Cells', x: 4410, y: 100, w: 1320, h: 1120, color: '#84cc16' },
+      { id: 6, label: 'Zone 6: Glycolysis (EMP Pathway)', sub: 'Cytoplasm — Anaerobic, All Living Organisms (10 Reactions)', x: 60, y: 1580, w: 1620, h: 1460, color: '#38bdf8' },
+      { id: 7, label: 'Zone 7: Fermentation (Anaerobic Fates of Pyruvic Acid)', sub: 'Cytoplasm — Prokaryotes, Unicellular Eukaryotes, Muscles', x: 1750, y: 1580, w: 830, h: 1460, color: '#f97316' },
+      { id: 8, label: 'Zone 8: Aerobic Respiration — Link Reaction, TCA Cycle, Amphibolic & RQ', sub: 'Mitochondrial Matrix', x: 2650, y: 1580, w: 1620, h: 1460, color: '#a855f7' },
+      { id: 9, label: 'Zone 9: Electron Transport System (ETS) & Oxidative Phosphorylation', sub: 'Inner Mitochondrial Membrane & Inter-membrane Space', x: 4340, y: 1580, w: 1390, h: 1460, color: '#ec4899' }
+    ];
+
+    const NODES = [
+      // ================= ZONE 1: PHOTOSYNTHESIS START =================
+      {
+        id: 'p_eq', zone: 1, x: 100, y: 150, w: 610, accent: 'accent-chloro',
+        badge: 'Master Equation (Ch. 11)',
+        title: 'Photosynthesis Overall Reaction',
+        body: `<div class="font-mono-code text-emerald-400 font-semibold text-[12px] my-1">6CO₂ + 12H₂O —(Light)→ C₆H₁₂O₆ + 6H₂O + 6O₂</div>
+               <p>Physico-chemical process using light energy to synthesise organic compounds. <b>O₂ released comes from H₂O</b> (not CO₂).</p>`,
+        details: {
+          location: 'Chloroplasts (mainly in mesophyll cells of green leaves)',
+          facts: [
+            'Primary source of all food on earth and responsible for release of O₂ into the atmosphere.',
+            'Cornelius van Niel demonstrated O₂ evolved by green plants comes from H₂O (proved by radioisotopic techniques).',
+            'Clear division of labour in chloroplast: Membrane system traps light energy & synthesises ATP + NADPH; Stroma carries out enzymatic sugar synthesis.'
+          ]
+        }
+      },
+      {
+        id: 'p_pigments', zone: 1, x: 100, y: 340, w: 610, accent: 'accent-chloro',
+        badge: 'Chloroplast Pigments',
+        title: '4 Leaf Pigments (Paper Chromatography)',
+        body: `<ul>
+                <li><b>Chlorophyll a</b> (bright / blue green) — <i>Chief pigment</i></li>
+                <li><b>Chlorophyll b</b> (yellow green) — Accessory pigment</li>
+                <li><b>Xanthophylls</b> (yellow) — Accessory pigment</li>
+                <li><b>Carotenoids</b> (yellow to yellow-orange) — Accessory pigment</li>
+               </ul>`,
+        details: {
+          location: 'Thylakoid membranes of chloroplasts',
+          facts: [
+            'Maximum absorption by Chlorophyll a and maximum photosynthesis occur in the blue and red regions of the visible spectrum.',
+            'Accessory pigments (Chl b, xanthophylls, carotenoids) absorb a wider range of wavelengths, transfer energy to Chlorophyll a, and protect Chlorophyll a from photo-oxidation.'
+          ]
+        }
+      },
+      {
+        id: 'p_lhc', zone: 1, x: 100, y: 560, w: 610, accent: 'accent-light',
+        badge: 'Photochemical Units',
+        title: 'Light Harvesting Complexes (LHC): PS I & PS II',
+        body: `<ul>
+                <li><b>Antennae:</b> Hundreds of pigment molecules bound to proteins (all pigments except one Chlorophyll a).</li>
+                <li><b>Reaction Centre:</b> Single Chlorophyll a molecule.</li>
+                <li><b>PS I</b> reaction centre = <b>P700</b> (absorption peak 700 nm).</li>
+                <li><b>PS II</b> reaction centre = <b>P680</b> (absorption maxima 680 nm).</li>
+               </ul>`,
+        details: {
+          location: 'Thylakoid membranes (Grana & Stroma lamellae)',
+          facts: [
+            'PS I and PS II are named in the sequence of their discovery, not in the sequence in which they function during the light reaction.'
+          ]
+        }
+      },
+      {
+        id: 'p_div', zone: 1, x: 100, y: 785, w: 610, accent: 'accent-chloro',
+        badge: 'Division of Labour',
+        title: 'Two Stages of Photosynthesis',
+        body: `<p><b>1. Light Reactions</b> (Grana & Stroma lamellae) → ATP, NADPH, O₂.<br/>
+               <b>2. Dark Reactions / Biosynthetic Phase</b> (Stroma) → Uses ATP & NADPH to fix CO₂ into sugars (starch/sucrose).</p>`,
+        details: {
+          location: 'Chloroplast membrane system vs Matrix stroma',
+          facts: [
+            'Dark reactions (carbon reactions) are not directly light driven, but depend on products of light reactions (ATP and NADPH). Calling them "dark reaction" is a misnomer.'
+          ]
+        }
+      },
+
+      // ================= ZONE 2: LIGHT REACTIONS =================
+      {
+        id: 'lr_water', zone: 2, x: 860, y: 420, w: 260, accent: 'accent-light',
+        badge: 'PS II Inner Side',
+        title: 'Splitting of Water',
+        body: `<div class="font-mono-code text-amber-400 font-semibold text-[11px] my-1">2H₂O → 4H⁺ + O₂ + 4e⁻</div>
+               <p>Supplies e⁻ continuously to replace electrons removed from PS II. Releases O₂ & H⁺ into lumen.</p>`,
+        details: {
+          location: 'Inner side of thylakoid membrane (associated with PS II)',
+          facts: [
+            'Water splitting complex is physically located on the inner side of the thylakoid membrane.',
+            'Creates O₂ (one of the net products of photosynthesis) and accumulates H⁺ in the thylakoid lumen.'
+          ]
+        }
+      },
+      {
+        id: 'lr_ps2', zone: 2, x: 1180, y: 420, w: 230, accent: 'accent-light',
+        badge: 'Non-Cyclic (Z Scheme)',
+        title: 'Photosystem II (P680)',
+        body: `<p>Absorbs <b>680 nm</b> red light → electrons excited uphill to <b>Primary e⁻ acceptor</b>.</p>`,
+        details: {
+          location: 'Grana lamellae (has both PS I, PS II, and NADP reductase)',
+          facts: [
+            'Reaction centre Chl a (P680) absorbs 680 nm light; excited electrons jump to an orbit farther from the atomic nucleus and are picked up by an electron acceptor.'
+          ]
+        }
+      },
+      {
+        id: 'lr_ets', zone: 2, x: 1470, y: 170, w: 280, accent: 'accent-light',
+        badge: 'Downhill Redox Flow',
+        title: 'Photosynthetic ETS',
+        body: `<p><b>Plastoquinone (PQ/PQH₂)</b> → <b>Cytochrome B6f</b> → <b>Plastocyanin (PC)</b></p>
+               <p class="mt-1 text-amber-400 font-semibold">Coupled to ATP synthesis (ADP + iP → ATP)</p>`,
+        details: {
+          location: 'Thylakoid membrane',
+          facts: [
+            'Electrons move downhill on a redox potential scale through cytochromes.',
+            'Electrons are not used up; they are passed on to pigments of PS I.'
+          ]
+        }
+      },
+      {
+        id: 'lr_ps1', zone: 2, x: 1490, y: 420, w: 240, accent: 'accent-light',
+        badge: 'Non-Cyclic (Z Scheme)',
+        title: 'Photosystem I (P700)',
+        body: `<p>Receives e⁻ from PC. Absorbs <b>700 nm</b> red light → excited uphill to <b>e⁻ acceptor (Fd)</b>.</p>`,
+        details: {
+          location: 'Grana lamellae (and Stroma lamellae)',
+          facts: [
+            'Electrons in PS I reaction centre (P700) are excited by 700 nm red light and transferred to an acceptor with greater redox potential.'
+          ]
+        }
+      },
+      {
+        id: 'lr_nadph', zone: 2, x: 1800, y: 170, w: 250, accent: 'accent-atp',
+        badge: 'Stroma Side — FNR',
+        title: 'NADP⁺ Reduction',
+        body: `<div class="font-mono-code text-amber-400 font-semibold text-[11px] my-1">NADP⁺ + H⁺ + e⁻ → NADPH + H⁺</div>
+               <p>Catalysed by <b>NADP reductase (FNR)</b>. Non-cyclic outputs: <b>ATP, NADPH + H⁺, O₂</b>.</p>`,
+        details: {
+          location: 'Outer (stroma) side of thylakoid membrane',
+          facts: [
+            'Whole scheme from PS II → uphill to acceptor → downhill ETS to PS I → uphill to acceptor → downhill to NADP⁺ is called the Z scheme due to its characteristic shape on a redox potential scale.'
+          ]
+        }
+      },
+      {
+        id: 'lr_cyclic', zone: 2, x: 860, y: 660, w: 1190, accent: 'accent-light',
+        badge: 'Stroma Lamellae | Wavelength > 680 nm',
+        title: 'Cyclic Photo-phosphorylation (Only PS I Functional)',
+        body: `<p><b>PS I (P700)</b> —(Light)→ <b>e⁻ acceptor</b> —→ <b>Electron Transport System (ADP + iP → ATP)</b> —→ cycles back to <b>PS I (P700)</b>.</p>
+               <p class="mt-1"><b>Key NCERT Facts:</b> Stroma lamellae membranes <b>lack PS II</b> and <b>lack NADP reductase</b>. Result: <b>Only ATP</b> is synthesised (no NADPH + H⁺, no O₂). Meets extra ATP demand of Calvin cycle.</p>`,
+        details: {
+          location: 'Stroma lamellae',
+          facts: [
+            'Occurs when only PS I is functional or when only light of wavelengths beyond 680 nm is available for excitation.',
+            'Excited electron does not pass to NADP⁺ but cycles back to PS I complex through the electron transport chain.'
+          ]
+        }
+      },
+
+      // ================= ZONE 3: CHEMIOSMOTIC HYPOTHESIS =================
+      {
+        id: 'ch_req', zone: 3, x: 2200, y: 160, w: 810, accent: 'accent-chemi',
+        badge: 'Chloroplast ATP Synthesis',
+        title: 'Chemiosmosis Requirements',
+        body: `<p>Requires 4 components: <b>(1) Membrane</b> (thylakoid membrane), <b>(2) Proton pump</b>, <b>(3) Proton gradient</b>, and <b>(4) ATP synthase</b>.</p>`,
+        details: {
+          location: 'Across the thylakoid membrane',
+          facts: [
+            'In photosynthesis, protons accumulate towards the inside of the membrane (in the thylakoid lumen), unlike mitochondria where protons accumulate in the intermembrane space.'
+          ]
+        }
+      },
+      {
+        id: 'ch_grad', zone: 3, x: 2200, y: 320, w: 810, accent: 'accent-chemi',
+        badge: 'Lumen (High H⁺, Low pH) vs Stroma (Low H⁺)',
+        title: '3 Causes of Proton Gradient Across Thylakoid Membrane',
+        body: `<ul>
+                <li><b>(a) Water Splitting:</b> Occurs on inner side of membrane → H⁺ accumulates in <b>thylakoid lumen</b>.</li>
+                <li><b>(b) H-Carrier (Plastoquinone):</b> Primary acceptor passes e⁻ to H-carrier (PQ) → removes H⁺ from <b>stroma</b> & releases H⁺ into <b>lumen</b> when passing e⁻ to Cytochrome B6f.</li>
+                <li><b>(c) NADP Reductase:</b> Located on <b>stroma side</b> → removes H⁺ from stroma to reduce NADP⁺ to NADPH + H⁺.</li>
+               </ul>`,
+        details: {
+          location: 'Thylakoid lumen & Stroma',
+          facts: [
+            'Protons in stroma decrease in number while accumulating in the lumen, creating a proton gradient and a measurable decrease in pH in the lumen.'
+          ]
+        }
+      },
+      {
+        id: 'ch_atpsyn', zone: 3, x: 2200, y: 630, w: 810, accent: 'accent-atp',
+        badge: 'Gradient Breakdown → ATP',
+        title: 'ATP Synthase (CF₀ – CF₁)',
+        body: `<ul>
+                <li><b>CF₀:</b> Embedded in thylakoid membrane; transmembrane channel for <b>facilitated diffusion</b> of H⁺ from Lumen → Stroma.</li>
+                <li><b>CF₁:</b> Protrudes on outer surface facing stroma; gradient breakdown causes <b>conformational change</b> in CF₁ → catalyses <b>ADP + Pᵢ → ATP</b>.</li>
+               </ul>`,
+        details: {
+          location: 'Thylakoid membrane (CF₀) & Stroma side (CF₁)',
+          facts: [
+            'Breakdown of the proton gradient provides enough energy to activate ATP synthase.',
+            'ATP and NADPH produced are used immediately in the stroma for fixing CO₂ and synthesising sugars.'
+          ]
+        }
+      },
+
+      // ================= ZONE 4: CALVIN CYCLE (C3) & PHOTORESPIRATION =================
+      {
+        id: 'c3_carb', zone: 4, x: 3440, y: 160, w: 420, accent: 'accent-calvin',
+        badge: 'Stage 1 — Most Crucial Step',
+        title: '1. Carboxylation (CO₂ Fixation)',
+        body: `<p><b>Atmospheric CO₂ + H₂O</b> + <b>Ribulose-1,5-bisphosphate (RuBP, 5C)</b></p>
+               <p class="mt-1 text-emerald-400 font-semibold">Enzyme: RuBisCO (RuBP carboxylase-oxygenase)</p>
+               <p class="mt-1">→ <b>2 × 3-phosphoglyceric acid (3-PGA, 3C)</b> <i>[First stable product]</i></p>`,
+        details: {
+          location: 'Chloroplast Stroma (Mesophyll cells in C3; Bundle sheath cells in C4)',
+          facts: [
+            'Melvin Calvin used radioactive ¹⁴C in algal photosynthesis to identify 3-PGA (3C organic acid) as the first CO₂ fixation product.',
+            'Primary CO₂ acceptor is a 5-carbon ketose sugar: Ribulose-1,5-bisphosphate (RuBP).',
+            'RuBisCO is the most abundant enzyme in the world.'
+          ]
+        }
+      },
+      {
+        id: 'c3_red', zone: 4, x: 3820, y: 450, w: 380, accent: 'accent-calvin',
+        badge: 'Stage 2 — Carbohydrate Formation',
+        title: '2. Reduction',
+        body: `<p><b>3-PGA</b> → <b>Triose phosphate</b></p>
+               <p class="mt-1">Uses <b>2 ATP → 2 ADP</b> & <b>2 NADPH → 2 NADP⁺</b> per CO₂ fixed.</p>
+               <p class="mt-1 text-amber-400 font-semibold">6 turns (6 CO₂) → 1 Glucose (6C) → Sucrose / Starch</p>`,
+        details: {
+          location: 'Chloroplast Stroma',
+          facts: [
+            'Series of reactions leading to formation of glucose.',
+            'Fixation of 6 molecules of CO₂ and 6 turns of the cycle are required for formation of 1 molecule of glucose.'
+          ]
+        }
+      },
+      {
+        id: 'c3_regen', zone: 4, x: 3180, y: 450, w: 380, accent: 'accent-calvin',
+        badge: 'Stage 3 — Cycle Continuity',
+        title: '3. Regeneration of RuBP',
+        body: `<p><b>Triose phosphate</b> → <b>RuBP (5C)</b></p>
+               <p class="mt-1">Requires <b>1 ATP → 1 ADP</b> for phosphorylation per CO₂ fixed.</p>`,
+        details: {
+          location: 'Chloroplast Stroma',
+          facts: [
+            'Regeneration of the CO₂ acceptor RuBP is crucial for the Calvin cycle to continue uninterrupted.'
+          ]
+        }
+      },
+      {
+        id: 'c3_sum', zone: 4, x: 3180, y: 740, w: 500, accent: 'accent-atp',
+        badge: 'Calvin Cycle Balance Sheet',
+        title: 'Calvin Cycle In / Out (For 1 Glucose = 6 Turns)',
+        body: `<p>Per CO₂ fixed: <b>3 ATP + 2 NADPH</b> (occurs in ALL photosynthetic plants).</p>
+               <table class="ncert-table">
+                 <tr><th>In (6 Turns)</th><th>Out (6 Turns)</th></tr>
+                 <tr><td>6 CO₂, 18 ATP, 12 NADPH</td><td>1 Glucose, 18 ADP, 12 NADP⁺</td></tr>
+               </table>`,
+        details: {
+          location: 'Chloroplast Stroma',
+          facts: [
+            'Difference in ATP (3) and NADPH (2) required per CO₂ is probably met by cyclic photophosphorylation.'
+          ]
+        }
+      },
+      {
+        id: 'c3_photoresp', zone: 4, x: 3740, y: 740, w: 560, accent: 'accent-photo',
+        badge: 'Side Branch in C3 Plants Only',
+        title: 'Photorespiration (RuBisCO Oxygenase Activity)',
+        body: `<p>Competitive binding of <b>O₂</b> to RuBisCO active site:</p>
+               <p class="font-mono-code text-rose-400 text-[11px] my-1">RuBP (5C) + O₂ → 1 Phosphoglycerate (3C) + 1 Phosphoglycolate (2C)</p>
+               <p><b>Wasteful process:</b> NO synthesis of sugars, ATP, or NADPH. Releases CO₂ with <b>utilisation of ATP</b>. Absent in C4 plants.</p>`,
+        details: {
+          location: 'C3 Plants (Mesophyll chloroplasts)',
+          facts: [
+            'RuBisCO has greater affinity for CO₂ when CO₂:O₂ is nearly equal, but binding is competitive.',
+            'Biological function of photorespiration is not known yet.'
+          ]
+        }
+      },
+      {
+        id: 'c3_sugar', zone: 4, x: 3560, y: 1030, w: 420, accent: 'accent-chloro',
+        badge: 'Photosynthesis End Product',
+        title: 'Glucose (6C) → Sucrose / Starch',
+        body: `<p>Triose phosphate forms <b>Glucose (6C)</b>, stored as <b>Starch</b> or translocated as <b>Sucrose</b> to all non-green plant parts for respiration.</p>`,
+        details: {
+          location: 'Chloroplast Stroma / Phloem translocation',
+          facts: [
+            'In green plants, only chloroplast-containing cells photosynthesise; food is translocated as sucrose to non-green organs.'
+          ]
+        }
+      },
+
+      // ================= ZONE 5: C4 PATHWAY (HATCH & SLACK) =================
+      {
+        id: 'c4_meso', zone: 5, x: 4460, y: 160, w: 560, accent: 'accent-c4',
+        badge: 'Mesophyll Cell (Has PEPcase, Lacks RuBisCO)',
+        title: 'C4 Initial Fixation (Hatch & Slack)',
+        body: `<p><b>Atmospheric CO₂ (HCO₃⁻)</b> + <b>Phosphoenolpyruvate (PEP, 3C)</b></p>
+               <p class="text-lime-400 font-semibold my-1">Enzyme: PEP carboxylase (PEPcase)</p>
+               <p>→ <b>C4 acid: Oxaloacetic acid (OAA, 4C)</b> <i>[First stable product]</i> → <b>Malic acid / Aspartic acid (4C)</b></p>`,
+        details: {
+          location: 'Mesophyll Cells of C4 plants (e.g., Maize, Sorghum)',
+          facts: [
+            'Adapted to dry tropical regions; tolerate higher temperatures & high light intensities.',
+            'Mesophyll cells lack RuBisCO enzyme.'
+          ]
+        }
+      },
+      {
+        id: 'c4_bs', zone: 5, x: 4460, y: 450, w: 560, accent: 'accent-c4',
+        badge: 'Bundle Sheath Cell (Kranz Anatomy — Rich in RuBisCO)',
+        title: 'Decarboxylation & Calvin Cycle',
+        body: `<p>C4 acid transported via <b>Plasmodesmata</b> → <b>Decarboxylation</b>:</p>
+               <ul>
+                <li>Releases <b>CO₂</b> → increases intracellular CO₂ → RuBisCO acts as carboxylase → <b>NO Photorespiration</b> → enters <b>Calvin Cycle</b>.</li>
+                <li>Forms <b>C3 acid</b> → transported via Plasmodesmata back to Mesophyll → <b>Regeneration of PEP (3C)</b>.</li>
+               </ul>`,
+        details: {
+          location: 'Bundle Sheath Cells (Kranz = wreath anatomy)',
+          facts: [
+            'Bundle sheath cells have thick walls impervious to gaseous exchange, large number of chloroplasts, and no intercellular spaces.',
+            'Rich in RuBisCO, lack PEPcase.'
+          ]
+        }
+      },
+      {
+        id: 'c4_table', zone: 5, x: 5080, y: 160, w: 610, accent: 'accent-c4',
+        badge: 'NCERT Table 11.1 Summary',
+        title: 'C3 vs C4 Plants Comparison',
+        body: `<table class="ncert-table">
+                <tr><th>Characteristic</th><th>C3 Plants</th><th>C4 Plants</th></tr>
+                <tr><td>Calvin cycle site</td><td>Mesophyll</td><td>Bundle sheath</td></tr>
+                <tr><td>Initial carboxylation</td><td>Mesophyll</td><td>Mesophyll</td></tr>
+                <tr><td>Primary CO₂ acceptor</td><td>RuBP (5C)</td><td>PEP (3C)</td></tr>
+                <tr><td>First fixation product</td><td>3-PGA (3C)</td><td>OAA (4C)</td></tr>
+                <tr><td>RuBisCO present in</td><td>Mesophyll</td><td>Bundle sheath</td></tr>
+                <tr><td>PEPcase present</td><td>No</td><td>Yes (Mesophyll)</td></tr>
+                <tr><td>Photorespiration</td><td>Present (high at high light/low CO₂)</td><td>Negligible / Absent</td></tr>
+                <tr><td>CO₂ saturation</td><td>&gt; 450 µlL⁻¹</td><td>~360 µlL⁻¹</td></tr>
+                <tr><td>Temp. optimum</td><td>20–25°C</td><td>30–40°C</td></tr>
+               </table>`,
+        details: {
+          location: 'C3 vs C4 Leaf Physiology',
+          facts: [
+            'C4 plants have greater productivity of biomass because they lack photorespiration.',
+            'Current atmospheric CO₂ (0.03–0.04%) is limiting to C3 plants (used in greenhouses for tomatoes & bell pepper).'
+          ]
+        }
+      },
+      {
+        id: 'c4_factors', zone: 5, x: 4460, y: 790, w: 1230, accent: 'accent-chloro',
+        badge: 'Blackman\'s Law of Limiting Factors (1905)',
+        title: 'Factors Affecting Photosynthesis (NCERT 11.10)',
+        body: `<p><b>Internal:</b> Leaf number/size/age/orientation, mesophyll cells, chloroplasts, internal CO₂, chlorophyll. &nbsp;|&nbsp;
+               <b>External:</b> <b>Light</b> (saturation at 10% full sunlight), <b>CO₂</b> (major limiting factor; 0.03–0.04% atm), <b>Temperature</b> (dark reactions enzymatic), <b>Water</b> (water stress closes stomata & wilts leaves).</p>`,
+        details: {
+          location: 'Whole Plant / Leaf Level',
+          facts: [
+            'Blackman\'s Law: If a chemical process is affected by more than one factor, its rate is determined by the factor nearest to its minimal value.'
+          ]
+        }
+      },
+
+      // ================= BRIDGE: PHOTOSYNTHESIS → RESPIRATION =================
+      {
+        id: 'bridge_resp', zone: 0, x: 3440, y: 1320, w: 660, accent: 'accent-bridge',
+        badge: 'Photosynthesis → Respiration Bridge (Ch. 12)',
+        title: 'Sucrose —(Invertase)→ Glucose (6C) + Fructose (6C)',
+        body: `<div class="font-mono-code text-amber-400 font-semibold text-[12px] my-1">C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + Energy (trapped as ATP)</div>
+               <p>Plants exchange gases via <b>stomata & lenticels</b>. Glucose is catabolised in small enzyme-controlled steps to synthesise ATP (energy currency).</p>`,
+        details: {
+          location: 'Cytoplasm (Glycolysis) & Mitochondria (Aerobic Respiration)',
+          facts: [
+            'Sucrose (end product of photosynthesis) is converted into glucose and fructose by the enzyme invertase.',
+            'Both monosaccharides readily enter the glycolytic pathway.'
+          ]
+        }
+      },
+
+      // ================= ZONE 6: GLYCOLYSIS (EMP PATHWAY) =================
+      {
+        id: 'g_1', zone: 6, x: 110, y: 1660, w: 320, accent: 'accent-glyco',
+        badge: 'Step 1 (ATP Used)',
+        title: 'Glucose (6C)',
+        body: `<p>Phosphorylated by <b>Hexokinase</b> using <b>ATP → ADP</b>. (Fructose also enters here).</p>`,
+        details: { location: 'Cytoplasm', facts: ['EMP pathway given by Gustav Embden, Otto Meyerhof, and J. Parnas.', 'First ATP utilisation step.'] }
+      },
+      {
+        id: 'g_2', zone: 6, x: 110, y: 1850, w: 320, accent: 'accent-glyco',
+        badge: 'Step 2 (Isomerisation)',
+        title: 'Glucose-6-phosphate (6C)',
+        body: `<p>Isomerises to produce Fructose-6-phosphate (6C).</p>`,
+        details: { location: 'Cytoplasm', facts: ['Subsequent steps of metabolism of glucose and fructose are identical.'] }
+      },
+      {
+        id: 'g_3', zone: 6, x: 110, y: 2040, w: 320, accent: 'accent-glyco',
+        badge: 'Step 3 (ATP Used)',
+        title: 'Fructose-6-phosphate (6C)',
+        body: `<p>Phosphorylated using <b>ATP → ADP</b> to form Fructose-1,6-bisphosphate (6C).</p>`,
+        details: { location: 'Cytoplasm', facts: ['Second ATP utilisation step in glycolysis.'] }
+      },
+      {
+        id: 'g_4', zone: 6, x: 110, y: 2230, w: 320, accent: 'accent-glyco',
+        badge: 'Step 4 (Splitting)',
+        title: 'Fructose-1,6-bisphosphate (6C)',
+        body: `<p>Splits into two 3C triose phosphates: <b>PGAL (3C)</b> ⇌ <b>DHAP (3C)</b>.</p>`,
+        details: { location: 'Cytoplasm', facts: ['Splits into glyceraldehyde-3-phosphate (PGAL) and dihydroxy acetone phosphate (DHAP).'] }
+      },
+      {
+        id: 'g_dhap', zone: 6, x: 110, y: 2450, w: 320, accent: 'accent-glyco',
+        badge: 'Triose Phosphate (3C)',
+        title: 'Dihydroxy Acetone Phosphate (DHAP, 3C)',
+        body: `<p>Reversibly interconvertible (⇌) with <b>Glyceraldehyde-3-phosphate (PGAL, 3C)</b>.</p>`,
+        details: { location: 'Cytoplasm', facts: ['Both 3C molecules proceed through the payoff phase as 2 × PGAL.'] }
+      },
+      {
+        id: 'g_5', zone: 6, x: 560, y: 2230, w: 360, accent: 'accent-glyco',
+        badge: 'Step 5 (Redox — NADH Formed)',
+        title: 'Triose Phosphate: PGAL (3C)',
+        body: `<p><b>2 × PGAL</b> oxidised with inorganic phosphate (+Pᵢ); 2 H atoms transferred to <b>NAD⁺ → NADH + H⁺</b>.</p>`,
+        details: { location: 'Cytoplasm', facts: ['Only step in glycolysis where NADH + H⁺ is formed from NAD⁺.'] }
+      },
+      {
+        id: 'g_6', zone: 6, x: 560, y: 2020, w: 360, accent: 'accent-atp',
+        badge: 'Step 6 (ATP Synthesised)',
+        title: '2 × 1,3-bisphosphoglyceric acid (BPGA, 3C)',
+        body: `<p>Energy-yielding step: <b>ADP → ATP</b> (×2) to form 3-PGA.</p>`,
+        details: { location: 'Cytoplasm', facts: ['First direct ATP synthesis (substrate-level phosphorylation) in glycolysis.'] }
+      },
+      {
+        id: 'g_7', zone: 6, x: 560, y: 1830, w: 360, accent: 'accent-glyco',
+        badge: 'Step 7',
+        title: '2 × 3-phosphoglyceric acid (3-PGA, 3C)',
+        body: `<p>Converted to <b>2 × 2-phosphoglycerate (3C)</b>.</p>`,
+        details: { location: 'Cytoplasm', facts: ['Intermediate step in the 10-reaction glycolytic chain.'] }
+      },
+      {
+        id: 'g_8', zone: 6, x: 1040, y: 1830, w: 360, accent: 'accent-glyco',
+        badge: 'Step 8 (Dehydration)',
+        title: '2 × 2-phosphoglycerate (3C)',
+        body: `<p>Removes <b>H₂O</b> to form <b>2 × Phosphoenolpyruvate (PEP, 3C)</b>.</p>`,
+        details: { location: 'Cytoplasm', facts: ['Water molecule is released in this step.'] }
+      },
+      {
+        id: 'g_9', zone: 6, x: 1040, y: 2040, w: 360, accent: 'accent-atp',
+        badge: 'Step 9 (ATP Synthesised)',
+        title: '2 × Phosphoenolpyruvate (PEP, 3C)',
+        body: `<p>Energy-yielding step: <b>ADP → ATP</b> (×2) to form <b>2 × Pyruvic acid (3C)</b>.</p>`,
+        details: { location: 'Cytoplasm', facts: ['Second direct ATP synthesis step in glycolysis.'] }
+      },
+      {
+        id: 'g_pyr', zone: 6, x: 1040, y: 2260, w: 360, accent: 'accent-glyco',
+        badge: 'Key Product of Glycolysis',
+        title: '2 × Pyruvic Acid (3C)',
+        body: `<p>Metabolic fate depends on cellular need & O₂ availability: <b>Alcoholic Fermentation</b>, <b>Lactic Acid Fermentation</b>, or <b>Aerobic Respiration</b>.</p>`,
+        details: { location: 'Cytoplasm (transported to Mitochondria if O₂ present)', facts: ['Partial oxidation of 1 Glucose (6C) yields 2 Pyruvic acid (3C).'] }
+      },
+      {
+        id: 'g_yield', zone: 6, x: 560, y: 2640, w: 840, accent: 'accent-atp',
+        badge: 'Glycolysis Net Output (Per Glucose)',
+        title: 'EMP Pathway Summary',
+        body: `<p>ATP Utilised = <b>2 ATP</b> &nbsp;|&nbsp; ATP Synthesised = <b>4 ATP</b> &nbsp;|&nbsp; <b>Net Gain = 2 ATP</b> + <b>2 NADH + H⁺</b> + <b>2 Pyruvic acid (3C)</b>.</p>`,
+        details: { location: 'Cytoplasm', facts: ['In anaerobic organisms, glycolysis is the only process in respiration.'] }
+      },
+
+      // ================= ZONE 7: FERMENTATION =================
+      {
+        id: 'f_alc', zone: 7, x: 1810, y: 1740, w: 710, accent: 'accent-ferm',
+        badge: 'Anaerobic Branch A — Yeast',
+        title: 'Alcoholic Fermentation',
+        body: `<p><b>Pyruvic acid (3C)</b> → <b>Ethanol + CO₂</b></p>
+               <p class="mt-1"><b>Enzymes:</b> Pyruvic acid decarboxylase & Alcohol dehydrogenase.</p>
+               <p class="mt-1"><b>Reducing agent:</b> NADH + H⁺ is reoxidised to <b>NAD⁺</b>.</p>
+               <p class="mt-1 text-orange-400 font-semibold">Net 2 ATP/glucose (&lt;7% energy released). Yeasts poison themselves at ~13% alcohol.</p>`,
+        details: {
+          location: 'Cytoplasm (Yeast, prokaryotes, unicellular eukaryotes)',
+          facts: [
+            'Incomplete oxidation of glucose under anaerobic conditions.',
+            'Hazardous because alcohol is produced; NADH is oxidised to NAD⁺ rather slowly compared to aerobic respiration.'
+          ]
+        }
+      },
+      {
+        id: 'f_lac', zone: 7, x: 1810, y: 2220, w: 710, accent: 'accent-ferm',
+        badge: 'Anaerobic Branch B — Bacteria & Muscles',
+        title: 'Lactic Acid Fermentation',
+        body: `<p><b>Pyruvic acid (3C)</b> → <b>Lactic acid</b> (No CO₂ released)</p>
+               <p class="mt-1"><b>Enzyme:</b> Lactate dehydrogenase.</p>
+               <p class="mt-1"><b>Reducing agent:</b> NADH + H⁺ is reoxidised to <b>NAD⁺</b>.</p>
+               <p class="mt-1 text-orange-400 font-semibold">Occurs in some bacteria & animal muscles during exercise when O₂ is inadequate. Net 2 ATP/glucose (&lt;7% energy).</p>`,
+        details: {
+          location: 'Cytoplasm (Some bacteria; animal muscle cells)',
+          facts: [
+            'Only partial breakdown of glucose; net gain of only 2 ATP molecules per glucose.'
+          ]
+        }
+      },
+
+      // ================= ZONE 8: LINK REACTION & TCA CYCLE =================
+      {
+        id: 't_link', zone: 8, x: 2710, y: 1660, w: 640, accent: 'accent-tca',
+        badge: 'Mitochondrial Matrix — Oxidative Decarboxylation',
+        title: 'Link Reaction (Pyruvate → Acetyl CoA)',
+        body: `<div class="font-mono-code text-purple-400 font-semibold text-[11px] my-1">Pyruvic acid (3C) + CoA + NAD⁺ —(Pyruvate dehydrogenase, Mg²⁺)→ Acetyl CoA (2C) + CO₂ + NADH + H⁺</div>
+               <p>Produces <b>2 NADH + H⁺</b> & <b>2 CO₂</b> per glucose molecule (from 2 Pyruvic acids).</p>`,
+        details: {
+          location: 'Mitochondrial Matrix',
+          facts: [
+            'Pyruvate is transported from cytoplasm into mitochondrial matrix.',
+            'Requires participation of coenzymes NAD⁺ and Coenzyme A, plus Mg²⁺ ions.'
+          ]
+        }
+      },
+      {
+        id: 't_cit', zone: 8, x: 3460, y: 1700, w: 340, accent: 'accent-tca',
+        badge: 'TCA Step 1 (Condensation)',
+        title: 'Citric Acid (6C) → Isocitrate (6C)',
+        body: `<p><b>Acetyl CoA (2C)</b> + <b>OAA (4C)</b> + H₂O —(<b>Citrate synthase</b>; −CoA)→ <b>Citric acid (6C)</b> → Isomerised to <b>Isocitrate (6C)</b>.</p>`,
+        details: { location: 'Mitochondrial Matrix', facts: ['First member of the Tricarboxylic Acid (TCA) / Krebs\' cycle (elucidated by Hans Krebs).'] }
+      },
+      {
+        id: 't_akg', zone: 8, x: 3870, y: 1920, w: 340, accent: 'accent-tca',
+        badge: 'TCA Decarboxylation 1',
+        title: 'α-ketoglutaric Acid (5C)',
+        body: `<p>Formed by oxidative decarboxylation: releases <b>CO₂</b> and reduces <b>NAD⁺ → NADH + H⁺</b>.</p>`,
+        details: { location: 'Mitochondrial Matrix', facts: ['First of two successive decarboxylation steps in the TCA cycle.'] }
+      },
+      {
+        id: 't_succ', zone: 8, x: 3680, y: 2180, w: 380, accent: 'accent-atp',
+        badge: 'TCA Decarboxylation 2 + SLP',
+        title: 'Succinyl-CoA (4C) → Succinic Acid (4C)',
+        body: `<p>Releases <b>CO₂</b> & <b>NAD⁺ → NADH + H⁺</b> (to Succinyl-CoA).</p>
+               <p class="mt-1 text-amber-400 font-semibold">Substrate-level phosphorylation: GDP → GTP (coupled ADP → ATP).</p>`,
+        details: { location: 'Mitochondrial Matrix', facts: ['During conversion of succinyl-CoA to succinic acid, GTP is synthesised and coupled to ATP synthesis from ADP.'] }
+      },
+      {
+        id: 't_mal', zone: 8, x: 3180, y: 2180, w: 340, accent: 'accent-tca',
+        badge: 'TCA Oxidation (FADH₂)',
+        title: 'Malic Acid (4C)',
+        body: `<p>Succinic acid (4C) oxidised to Malic acid (4C) with reduction of <b>FAD⁺ → FADH₂</b>.</p>`,
+        details: { location: 'Mitochondrial Matrix', facts: ['Only point in the TCA cycle where FAD⁺ is reduced to FADH₂.'] }
+      },
+      {
+        id: 't_oaa', zone: 8, x: 2980, y: 1920, w: 340, accent: 'accent-tca',
+        badge: 'TCA Regeneration (NADH)',
+        title: 'Oxaloacetic Acid / OAA (4C)',
+        body: `<p>Malic acid oxidised to <b>OAA (4C)</b> with reduction of <b>NAD⁺ → NADH + H⁺</b>. Replenishes OAA to continue cycle.</p>`,
+        details: { location: 'Mitochondrial Matrix', facts: ['Continued oxidation of acetyl CoA requires continued replenishment of OAA and regeneration of NAD⁺ and FAD⁺.'] }
+      },
+      {
+        id: 't_sum', zone: 8, x: 2710, y: 2450, w: 720, accent: 'accent-atp',
+        badge: 'Matrix Summary (Per Glucose = 2 Turns)',
+        title: 'Link + TCA Cycle Output',
+        body: `<div class="font-mono-code text-purple-300 text-[11px] my-1">Per Pyruvate: Pyruvic acid + 4NAD⁺ + FAD⁺ + 2H₂O + ADP + Pᵢ → 3CO₂ + 4NADH + 4H⁺ + FADH₂ + ATP</div>
+               <p><b>Per Glucose (×2):</b> <b>6 CO₂</b>, <b>8 NADH + H⁺</b> (2 Link + 6 TCA), <b>2 FADH₂</b>, <b>2 ATP (GTP)</b>.</p>`,
+        details: { location: 'Mitochondrial Matrix', facts: ['Three points in TCA reduce NAD⁺ to NADH+H⁺; one point reduces FAD⁺ to FADH₂.'] }
+      },
+      {
+        id: 't_amphi', zone: 8, x: 2710, y: 2670, w: 860, accent: 'accent-tca',
+        badge: 'Catabolism + Anabolism (Fig. 12.6)',
+        title: 'Amphibolic Pathway (Entry & Withdrawal of Substrates)',
+        body: `<ul>
+                <li><b>Fats</b> → <b>Fatty acids</b> ⇌ <b>Acetyl CoA</b> &nbsp;|&nbsp; <b>Glycerol</b> ⇌ <b>PGAL</b>.</li>
+                <li><b>Proteins</b> —(Proteases)→ <b>Amino acids</b> (after deamination) ⇌ <b>Pyruvic acid</b>, <b>Acetyl CoA</b>, or <b>Krebs' cycle</b>.</li>
+                <li>Intermediates are both broken down (<b>catabolism</b>) and withdrawn for synthesis (<b>anabolism</b>).</li>
+               </ul>`,
+        details: {
+          location: 'Cytoplasm & Mitochondria',
+          facts: [
+            'Because the respiratory pathway is involved in both anabolism and catabolism, it is better considered an amphibolic pathway rather than purely catabolic.'
+          ]
+        }
+      },
+      {
+        id: 't_rq', zone: 8, x: 3630, y: 2670, w: 580, accent: 'accent-tca',
+        badge: 'NCERT 12.7',
+        title: 'Respiratory Quotient (RQ)',
+        body: `<div class="font-mono-code text-purple-300 text-[11px] my-1">RQ = Volume of CO₂ evolved / Volume of O₂ consumed</div>
+               <p><b>Carbohydrates:</b> 1.0 (6CO₂ / 6O₂) &nbsp;|&nbsp; <b>Fats (Tripalmitin):</b> 0.7 (102CO₂ / 145O₂) &nbsp;|&nbsp; <b>Proteins:</b> ~0.9.</p>`,
+        details: {
+          location: 'Aerobic Respiration',
+          facts: [
+            'RQ depends upon the type of respiratory substrate used.',
+            'In living organisms, respiratory substrates are often more than one; pure proteins or fats are never used alone.'
+          ]
+        }
+      },
+
+      // ================= ZONE 9: ETS & OXIDATIVE PHOSPHORYLATION =================
+      {
+        id: 'e_c1', zone: 9, x: 4400, y: 1680, w: 420, accent: 'accent-ets',
+        badge: 'Inner Mitochondrial Membrane',
+        title: 'Complex I (NADH Dehydrogenase)',
+        body: `<p><b>NADH + H⁺ → NAD⁺</b> → <b>FMN → (Fe-S)</b> → transfers e⁻ to <b>Ubiquinone (UQ → UQH₂)</b>.</p>
+               <p class="mt-1 text-pink-400 font-semibold">Pumps 4H⁺ into Inter-membrane space.</p>`,
+        details: { location: 'Inner Mitochondrial Membrane', facts: ['Oxidises NADH produced in mitochondrial matrix (and glycolysis).'] }
+      },
+      {
+        id: 'e_c2', zone: 9, x: 4400, y: 1930, w: 420, accent: 'accent-ets',
+        badge: 'Inner Mitochondrial Membrane',
+        title: 'Complex II (Succinate Dehydrogenase)',
+        body: `<p><b>Succinate → Fumarate</b> (generates <b>FADH₂</b>) → <b>FAD → (Fe-S)</b> → transfers e⁻ to <b>Ubiquinone (UQ → UQH₂)</b>.</p>`,
+        details: { location: 'Inner Mitochondrial Membrane', facts: ['Ubiquinone receives reducing equivalents via both Complex I (NADH) and Complex II (FADH₂).'] }
+      },
+      {
+        id: 'e_c3', zone: 9, x: 4940, y: 1800, w: 410, accent: 'accent-ets',
+        badge: 'Inner Mitochondrial Membrane',
+        title: 'Complex III (Cytochrome bc₁)',
+        body: `<p>Oxidises ubiquinol (<b>UQH₂</b>): <b>Cyt b → Fe-S → Cyt c₁</b> → transfers e⁻ to <b>Cytochrome c</b> (mobile carrier on outer surface of inner membrane).</p>
+               <p class="mt-1 text-pink-400 font-semibold">Pumps 4H⁺ into Inter-membrane space.</p>`,
+        details: { location: 'Inner Mitochondrial Membrane', facts: ['Cytochrome c is a small protein attached to the outer surface of the inner membrane acting as a mobile carrier between Complex III and IV.'] }
+      },
+      {
+        id: 'e_c4', zone: 9, x: 4940, y: 2080, w: 410, accent: 'accent-ets',
+        badge: 'Terminal Stage — Vital Role of O₂',
+        title: 'Complex IV (Cytochrome c Oxidase)',
+        body: `<p><b>Cyt c</b> → <b>CuA → Cyt a → Cyt a₃ → CuB</b></p>
+               <div class="font-mono-code text-pink-400 font-semibold text-[11px] my-1">½ O₂ + 2H⁺ + 2e⁻ → H₂O</div>
+               <p><b>O₂ is final hydrogen/electron acceptor.</b> Pumps <b>2H⁺</b> into Inter-membrane space.</p>`,
+        details: {
+          location: 'Inner Mitochondrial Membrane',
+          facts: [
+            'Contains cytochromes a and a₃, and two copper centres.',
+            'Presence of O₂ is vital since it drives the whole process by removing hydrogen from the system.'
+          ]
+        }
+      },
+      {
+        id: 'e_c5', zone: 9, x: 4400, y: 2340, w: 950, accent: 'accent-atp',
+        badge: 'Oxidative Phosphorylation (Chemiosmosis)',
+        title: 'Complex V (ATP Synthase: F₀ – F₁)',
+        body: `<p>Energy of oxidation-reduction creates an <b>electrochemical proton gradient</b> (high H⁺ in Inter-membrane space → Matrix):</p>
+               <ul>
+                <li><b>F₀:</b> Integral membrane protein channel; <b>4H⁺</b> pass through F₀ per ATP produced.</li>
+                <li><b>F₁:</b> Peripheral headpiece (matrix side) containing catalytic site for <b>ADP + Pᵢ → ATP</b>.</li>
+               </ul>`,
+        details: {
+          location: 'Inner Mitochondrial Membrane (F₀) & Matrix side (F₁)',
+          facts: [
+            'Unlike photophosphorylation (light energy), respiration uses energy of oxidation-reduction to create the proton gradient — hence called oxidative phosphorylation.'
+          ]
+        }
+      },
+      {
+        id: 'e_sheet', zone: 9, x: 4400, y: 2640, w: 950, accent: 'accent-atp',
+        badge: 'The Respiratory Balance Sheet (Theoretical)',
+        title: 'Final Energy Yield: Net Gain = 38 ATP / Glucose',
+        body: `<div class="grid grid-cols-3 gap-2 my-1.5 text-center">
+                 <div class="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                   <div class="font-mono-code font-bold text-amber-400 text-sm">1 NADH = 3 ATP</div>
+                   <div class="text-[10px] text-slate-400">10 NADH → 30 ATP</div>
+                 </div>
+                 <div class="p-2 rounded-lg bg-pink-500/10 border border-pink-500/30">
+                   <div class="font-mono-code font-bold text-pink-400 text-sm">1 FADH₂ = 2 ATP</div>
+                   <div class="text-[10px] text-slate-400">2 FADH₂ → 4 ATP</div>
+                 </div>
+                 <div class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                   <div class="font-mono-code font-bold text-emerald-400 text-sm">Net = 38 ATP</div>
+                   <div class="text-[10px] text-slate-400">+ 4 direct SLP ATP</div>
+                 </div>
+               </div>
+               <p class="text-[11px]">Theoretical assumptions: sequential pathway, glycolytic NADH enters mitochondria, no intermediates withdrawn, only glucose respired.</p>`,
+        details: {
+          location: 'Complete Aerobic Respiration (1 Glucose)',
+          facts: [
+            'Glycolysis: 2 Net ATP + 2 NADH (= 6 ATP).',
+            'Link + TCA: 2 ATP (GTP) + 8 NADH (= 24 ATP) + 2 FADH₂ (= 4 ATP).',
+            'Total Theoretical Net Gain = 38 ATP per molecule of Glucose.'
+          ]
+        }
+      }
+    ];
+
+    // Edges: [fromId, fromPort, toId, toPort, label, style]
+    const EDGES = [
+      // Zone 1 internal & to Zone 2
+      { from: 'p_eq', fp: 'bottom', to: 'p_pigments', tp: 'top' },
+      { from: 'p_pigments', fp: 'bottom', to: 'p_lhc', tp: 'top', label: 'Energy transfer to Chl a' },
+      { from: 'p_lhc', fp: 'bottom', to: 'p_div', tp: 'top' },
+      { from: 'p_div', fp: 'right', to: 'lr_water', tp: 'left', label: 'Light Reactions' },
+
+      // Zone 2 Z-Scheme
+      { from: 'lr_water', fp: 'right', to: 'lr_ps2', tp: 'left', label: '4e⁻' },
+      { from: 'lr_ps2', fp: 'top', to: 'lr_ets', tp: 'left', label: 'Uphill e⁻ (680 nm)', color: '#eab308' },
+      { from: 'lr_ets', fp: 'bottom', to: 'lr_ps1', tp: 'top', label: 'Downhill e⁻ (PC)' },
+      { from: 'lr_ps1', fp: 'right', to: 'lr_nadph', tp: 'bottom', label: 'Uphill e⁻ (700 nm) → Fd', color: '#eab308' },
+
+      // Zone 2 to Zone 3
+      { from: 'lr_nadph', fp: 'right', to: 'ch_grad', tp: 'left', label: 'H⁺ & e⁻ flow' },
+
+      // Zone 3 internal & to Zone 4
+      { from: 'ch_req', fp: 'bottom', to: 'ch_grad', tp: 'top' },
+      { from: 'ch_grad', fp: 'bottom', to: 'ch_atpsyn', tp: 'top', label: 'High H⁺ Lumen → Stroma' },
+      { from: 'ch_atpsyn', fp: 'right', to: 'c3_regen', tp: 'left', label: 'ATP + NADPH', color: '#facc15' },
+
+      // Zone 4 Calvin Cycle Loop & Photorespiration
+      { from: 'c3_carb', fp: 'right', to: 'c3_red', tp: 'top', label: '2 × 3-PGA (3C)', color: '#22c55e' },
+      { from: 'c3_red', fp: 'left', to: 'c3_regen', tp: 'right', label: 'Triose phosphate', color: '#22c55e' },
+      { from: 'c3_regen', fp: 'top', to: 'c3_carb', tp: 'left', label: 'RuBP (5C)', color: '#22c55e' },
+      { from: 'c3_carb', fp: 'bottom', to: 'c3_photoresp', tp: 'top', label: 'If O₂ binds RuBisCO (C3)', dashed: true },
+      { from: 'c3_red', fp: 'bottom', to: 'c3_sugar', tp: 'right', label: '6 Turns → Glucose (6C)', color: '#22c55e' },
+
+      // Zone 5 C4 Pathway & Link to Calvin Cycle
+      { from: 'c4_meso', fp: 'bottom', to: 'c4_bs', tp: 'top', label: 'C4 acid via Plasmodesmata', color: '#84cc16' },
+      { from: 'c4_bs', fp: 'right', to: 'c4_meso', tp: 'right', label: 'C3 acid → PEP', dashed: true, curveOffset: 50 },
+      { from: 'c4_bs', fp: 'left', to: 'c3_carb', tp: 'right', label: 'Released CO₂ → Calvin Cycle', color: '#22c55e' },
+
+      // Bridge: Photosynthesis → Respiration
+      { from: 'c3_sugar', fp: 'bottom', to: 'bridge_resp', tp: 'top', label: 'Translocated Sucrose', color: '#facc15' },
+      { from: 'bridge_resp', fp: 'left', to: 'g_1', tp: 'top', label: 'Enters Cytoplasm (Glucose 6C)', color: '#38bdf8' },
+
+      // Zone 6 Glycolysis (10 reactions)
+      { from: 'g_1', fp: 'bottom', to: 'g_2', tp: 'top', label: 'ATP → ADP' },
+      { from: 'g_2', fp: 'bottom', to: 'g_3', tp: 'top' },
+      { from: 'g_3', fp: 'bottom', to: 'g_4', tp: 'top', label: 'ATP → ADP' },
+      { from: 'g_4', fp: 'bottom', to: 'g_dhap', tp: 'top', label: 'Splits (3C)' },
+      { from: 'g_4', fp: 'right', to: 'g_5', tp: 'left', label: '2 × PGAL (3C)' },
+      { from: 'g_dhap', fp: 'right', to: 'g_5', tp: 'bottom', label: '⇌', dashed: true },
+      { from: 'g_5', fp: 'top', to: 'g_6', tp: 'bottom', label: 'NAD⁺ → NADH+H⁺' },
+      { from: 'g_6', fp: 'top', to: 'g_7', tp: 'bottom', label: 'ADP → ATP (×2)', color: '#facc15' },
+      { from: 'g_7', fp: 'right', to: 'g_8', tp: 'left' },
+      { from: 'g_8', fp: 'bottom', to: 'g_9', tp: 'top', label: '−H₂O' },
+      { from: 'g_9', fp: 'bottom', to: 'g_pyr', tp: 'top', label: 'ADP → ATP (×2)', color: '#facc15' },
+
+      // Zone 6 → Zone 7 (Fermentation) & Zone 8 (Aerobic)
+      { from: 'g_pyr', fp: 'right', to: 'f_alc', tp: 'left', label: 'Anaerobic (Yeast)', dashed: true },
+      { from: 'g_pyr', fp: 'right', to: 'f_lac', tp: 'left', label: 'Anaerobic (Bacteria/Muscle)', dashed: true },
+      { from: 'g_pyr', fp: 'bottom', to: 't_link', tp: 'left', label: 'Aerobic (O₂ present → Matrix)', color: '#38bdf8' },
+
+      // Zone 8 Link & TCA Cycle Loop
+      { from: 't_link', fp: 'right', to: 't_cit', tp: 'left', label: 'Acetyl CoA (2C)' },
+      { from: 't_cit', fp: 'right', to: 't_akg', tp: 'top', label: '−CO₂, NADH+H⁺' },
+      { from: 't_akg', fp: 'bottom', to: 't_succ', tp: 'right', label: '−CO₂, NADH+H⁺' },
+      { from: 't_succ', fp: 'left', to: 't_mal', tp: 'right', label: 'FAD⁺ → FADH₂' },
+      { from: 't_mal', fp: 'top', to: 't_oaa', tp: 'bottom', label: 'NAD⁺ → NADH+H⁺' },
+      { from: 't_oaa', fp: 'top', to: 't_cit', tp: 'bottom', label: 'OAA (4C)' },
+
+      // Zone 8 → Zone 9 (NADH & FADH2 to ETS)
+      { from: 't_sum', fp: 'right', to: 'e_c1', tp: 'left', label: 'NADH + H⁺', color: '#ec4899' },
+      { from: 't_sum', fp: 'right', to: 'e_c2', tp: 'left', label: 'FADH₂', color: '#ec4899' },
+
+      // Zone 9 ETS Chain
+      { from: 'e_c1', fp: 'right', to: 'e_c3', tp: 'left', label: 'UQ → UQH₂', color: '#ec4899' },
+      { from: 'e_c2', fp: 'right', to: 'e_c3', tp: 'left', label: 'UQ → UQH₂', color: '#ec4899' },
+      { from: 'e_c3', fp: 'bottom', to: 'e_c4', tp: 'top', label: 'Cyt c (mobile carrier)', color: '#ec4899' },
+      { from: 'e_c4', fp: 'bottom', to: 'e_c5', tp: 'right', label: 'Proton Gradient (10H⁺)', color: '#facc15' },
+      { from: 'e_c5', fp: 'bottom', to: 'e_sheet', tp: 'top', label: '4H⁺ / ATP → 38 ATP', color: '#facc15' }
+    ];
+
+    // =========================================================================
+    // 2. RENDER ZONES, NODES, EDGES & MINIMAP
+    // =========================================================================
+
+    const zonesLayer = document.getElementById('zones-layer');
+    const nodesLayer = document.getElementById('nodes-layer');
+    const edgesSvg = document.getElementById('edges-svg');
+    const edgeLabelsLayer = document.getElementById('edge-labels-layer');
+    const minimapSvg = document.getElementById('minimap-svg');
+
+    const nodeElements = new Map();
+
+    function renderZones() {
+      ZONES.forEach(z => {
+        const el = document.createElement('div');
+        el.className = 'zone-box';
+        el.style.left = z.x + 'px';
+        el.style.top = z.y + 'px';
+        el.style.width = z.w + 'px';
+        el.style.height = z.h + 'px';
+        el.style.borderColor = z.color + '55';
+        el.innerHTML = `
+          <div class="zone-header" style="border-color: ${z.color}88">
+            <span style="width:9px;height:9px;border-radius:999px;background:${z.color};display:inline-block;"></span>
+            <span>${z.label}</span>
+            <span class="zone-sub">— ${z.sub}</span>
+          </div>
+        `;
+        zonesLayer.appendChild(el);
+
+        // Minimap rect
+        const mRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        mRect.setAttribute('x', z.x);
+        mRect.setAttribute('y', z.y);
+        mRect.setAttribute('width', z.w);
+        mRect.setAttribute('height', z.h);
+        mRect.setAttribute('rx', 28);
+        mRect.setAttribute('fill', z.color);
+        mRect.setAttribute('fill-opacity', '0.24');
+        mRect.setAttribute('stroke', z.color);
+        mRect.setAttribute('stroke-width', '22');
+        minimapSvg.appendChild(mRect);
+      });
+    }
+
+    function renderNodes() {
+      NODES.forEach(n => {
+        const el = document.createElement('div');
+        el.className = `flow-node ${n.accent || ''}`;
+        el.dataset.id = n.id;
+        el.style.left = n.x + 'px';
+        el.style.top = n.y + 'px';
+        el.style.width = n.w + 'px';
+        el.innerHTML = `
+          <div class="node-badge">${n.badge}</div>
+          <div class="node-title">${n.title}</div>
+          <div class="node-body">${n.body}</div>
+        `;
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openDetailCard(n);
+        });
+        nodesLayer.appendChild(el);
+        nodeElements.set(n.id, el);
+      });
+    }
+
+    function getPortCoords(nodeId, port) {
+      const el = nodeElements.get(nodeId);
+      const n = NODES.find(item => item.id === nodeId);
+      const x = n.x;
+      const y = n.y;
+      const w = el ? el.offsetWidth : n.w;
+      const h = el ? el.offsetHeight : 120;
+
+      if (port === 'top') return { x: x + w / 2, y: y };
+      if (port === 'bottom') return { x: x + w / 2, y: y + h };
+      if (port === 'left') return { x: x, y: y + h / 2 };
+      if (port === 'right') return { x: x + w, y: y + h / 2 };
+      return { x: x + w / 2, y: y + h / 2 };
+    }
+
+    function renderEdges() {
+      // Clear previous paths/labels if re-rendering
+      edgesSvg.querySelectorAll('.edge-path').forEach(p => p.remove());
+      edgeLabelsLayer.innerHTML = '';
+
+      EDGES.forEach(e => {
+        const p1 = getPortCoords(e.from, e.fp);
+        const p2 = getPortCoords(e.to, e.tp);
+
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const dist = Math.hypot(dx, dy);
+        const offset = Math.min(Math.max(dist * 0.35, 45), 180);
+
+        let c1x = p1.x, c1y = p1.y, c2x = p2.x, c2y = p2.y;
+        if (e.fp === 'right') c1x += offset;
+        if (e.fp === 'left') c1x -= offset;
+        if (e.fp === 'bottom') c1y += offset;
+        if (e.fp === 'top') c1y -= offset;
+
+        if (e.tp === 'right') c2x += offset;
+        if (e.tp === 'left') c2x -= offset;
+        if (e.tp === 'bottom') c2y += offset;
+        if (e.tp === 'top') c2y -= offset;
+
+        if (e.curveOffset) {
+          c1x += e.curveOffset;
+          c2x += e.curveOffset;
+        }
+
+        const d = `M ${p1.x} ${p1.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${p2.x} ${p2.y}`;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('class', `edge-path ${e.dashed ? 'dashed' : ''}`);
+        if (e.color) path.style.stroke = e.color;
+
+        let marker = 'url(#arrow-default)';
+        if (e.color === '#facc15' || e.color === '#eab308') marker = 'url(#arrow-accent)';
+        else if (e.color === '#22c55e' || e.color === '#84cc16') marker = 'url(#arrow-green)';
+        else if (e.color === '#ec4899') marker = 'url(#arrow-pink)';
+        else if (e.color === '#38bdf8') marker = 'url(#arrow-blue)';
+        path.setAttribute('marker-end', marker);
+
+        edgesSvg.appendChild(path);
+
+        if (e.label) {
+          // Cubic Bezier midpoint at t = 0.5
+          const mx = 0.125 * p1.x + 0.375 * c1x + 0.375 * c2x + 0.125 * p2.x;
+          const my = 0.125 * p1.y + 0.375 * c1y + 0.375 * c2y + 0.125 * p2.y;
+          const lbl = document.createElement('div');
+          lbl.className = 'edge-label-pill';
+          lbl.style.left = mx + 'px';
+          lbl.style.top = my + 'px';
+          lbl.textContent = e.label;
+          edgeLabelsLayer.appendChild(lbl);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 3. INFINITE PAN & ZOOM ENGINE (MOUSE, WHEEL, TOUCH, PINCH)
+    // =========================================================================
+
+    const viewport = document.getElementById('viewport');
+    const world = document.getElementById('world');
+    const gridBg = document.getElementById('grid-bg');
+    const zoomDisplay = document.getElementById('zoom-display');
+    const minimapViewport = document.getElementById('minimap-viewport');
+    const minimapContainer = document.getElementById('minimap-container');
+
+    let cam = { x: 0, y: 0, scale: 0.3 };
+    const MIN_SCALE = 0.14;
+    const MAX_SCALE = 2.2;
+
+    function applyCamera(smooth = false) {
+      world.classList.toggle('smooth-camera', smooth);
+      world.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.scale})`;
+      const gridSize = Math.max(12, 28 * cam.scale);
+      gridBg.style.backgroundSize = `${gridSize}px ${gridSize}px`;
+      gridBg.style.backgroundPosition = `${cam.x % gridSize}px ${cam.y % gridSize}px`;
+      zoomDisplay.textContent = Math.round(cam.scale * 100) + '%';
+      updateMinimap();
+    }
+
+    function updateMinimap() {
+      const mw = minimapContainer.clientWidth || 240;
+      const mh = minimapContainer.clientHeight || 128;
+      const rx = mw / WORLD_W;
+      const ry = mh / WORLD_H;
+
+      const vx = (-cam.x / cam.scale) * rx;
+      const vy = (-cam.y / cam.scale) * ry;
+      const vw = (window.innerWidth / cam.scale) * rx;
+      const vh = (window.innerHeight / cam.scale) * ry;
+
+      minimapViewport.style.left = Math.max(0, Math.min(mw - 10, vx)) + 'px';
+      minimapViewport.style.top = Math.max(0, Math.min(mh - 10, vy)) + 'px';
+      minimapViewport.style.width = Math.min(mw, Math.max(14, vw)) + 'px';
+      minimapViewport.style.height = Math.min(mh, Math.max(10, vh)) + 'px';
+    }
+
+    function zoomAt(factor, cx, cy, smooth = false) {
+      const nextScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, cam.scale * factor));
+      const ratio = nextScale / cam.scale;
+      cam.x = cx - (cx - cam.x) * ratio;
+      cam.y = cy - (cy - cam.y) * ratio;
+      cam.scale = nextScale;
+      applyCamera(smooth);
+    }
+
+    function fitBox(bx, by, bw, bh, pad = 70, smooth = true) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const scale = Math.min((vw - pad * 2) / bw, (vh - pad * 2) / bh, 1.15);
+      cam.scale = Math.max(MIN_SCALE, scale);
+      cam.x = (vw - bw * cam.scale) / 2 - bx * cam.scale;
+      cam.y = (vh - bh * cam.scale) / 2 - by * cam.scale;
+      applyCamera(smooth);
+    }
+
+    function jumpToZone(zoneNum) {
+      document.querySelectorAll('.zone-jump').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.zone) === zoneNum);
+      });
+      if (zoneNum === 0) {
+        fitBox(40, 60, 5740, 3020, 48, true);
+        return;
+      }
+      const z = ZONES.find(item => item.id === zoneNum);
+      if (z) fitBox(z.x, z.y, z.w, z.h, 76, true);
+    }
+
+    // Mouse Panning
+    let isDragging = false;
+    let dragStart = { x: 0, y: 0 };
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.flow-node')) return;
+      isDragging = true;
+      viewport.classList.add('grabbing');
+      dragStart = { x: e.clientX - cam.x, y: e.clientY - cam.y };
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      cam.x = e.clientX - dragStart.x;
+      cam.y = e.clientY - dragStart.y;
+      applyCamera(false);
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      viewport.classList.remove('grabbing');
+    });
+
+    // Mouse Wheel Zoom toward cursor
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      zoomAt(factor, e.clientX, e.clientY, false);
+    }, { passive: false });
+
+    // Touch Pan & Pinch-to-Zoom
+    let touchState = { active: false, dist: 0, lastX: 0, lastY: 0 };
+
+    viewport.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        touchState.active = true;
+        touchState.lastX = e.touches[0].clientX;
+        touchState.lastY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        touchState.dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+      }
+    }, { passive: false });
+
+    viewport.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (e.touches.length === 1 && touchState.active) {
+        const dx = e.touches[0].clientX - touchState.lastX;
+        const dy = e.touches[0].clientY - touchState.lastY;
+        cam.x += dx;
+        cam.y += dy;
+        touchState.lastX = e.touches[0].clientX;
+        touchState.lastY = e.touches[0].clientY;
+        applyCamera(false);
+      } else if (e.touches.length === 2) {
+        const newDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        if (touchState.dist > 0) {
+          zoomAt(newDist / touchState.dist, cx, cy, false);
+        }
+        touchState.dist = newDist;
+      }
+    }, { passive: false });
+
+    viewport.addEventListener('touchend', () => {
+      touchState.active = false;
+      touchState.dist = 0;
+    });
+
+    // Click Minimap to Pan
+    minimapContainer.addEventListener('click', (e) => {
+      const rect = minimapContainer.getBoundingClientRect();
+      const wx = ((e.clientX - rect.left) / rect.width) * WORLD_W;
+      const wy = ((e.clientY - rect.top) / rect.height) * WORLD_H;
+      cam.x = window.innerWidth / 2 - wx * cam.scale;
+      cam.y = window.innerHeight / 2 - wy * cam.scale;
+      applyCamera(true);
+    });
+
+    // =========================================================================
+    // 4. INTERACTIVE DETAIL CARD, LIVE SEARCH & KEYBOARD SHORTCUTS
+    // =========================================================================
+
+    const detailCard = document.getElementById('detail-card');
+    const detailBadge = document.getElementById('detail-badge');
+    const detailTitle = document.getElementById('detail-title');
+    const detailContent = document.getElementById('detail-content');
+
+    function openDetailCard(node) {
+      document.querySelectorAll('.flow-node.selected').forEach(el => el.classList.remove('selected'));
+      const el = nodeElements.get(node.id);
+      if (el) el.classList.add('selected');
+
+      detailBadge.textContent = node.badge;
+      detailTitle.textContent = node.title;
+      const factsHtml = (node.details?.facts || []).map(f => `<li class="mb-1.5">${f}</li>`).join('');
+      detailContent.innerHTML = `
+        <div class="p-2.5 rounded-xl bg-slate-500/10 border border-slate-500/20">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Location</div>
+          <div class="font-semibold">${node.details?.location || 'Plant Cell'}</div>
+        </div>
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Summary</div>
+          <div class="text-xs">${node.body}</div>
+        </div>
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Exact NCERT Notes</div>
+          <ul class="list-disc pl-4">${factsHtml}</ul>
+        </div>
+      `;
+      detailCard.classList.remove('hidden');
+      detailCard.classList.add('flex');
+    }
+
+    function closeDetailCard() {
+      detailCard.classList.add('hidden');
+      detailCard.classList.remove('flex');
+      document.querySelectorAll('.flow-node.selected').forEach(el => el.classList.remove('selected'));
+    }
+
+    document.getElementById('detail-close').addEventListener('click', closeDetailCard);
+    viewport.addEventListener('click', closeDetailCard);
+
+    // Live Term Search
+    const searchInput = document.getElementById('search-input');
+    const searchCount = document.getElementById('search-count');
+    const searchClear = document.getElementById('search-clear');
+    let searchMatches = [];
+    let searchIndex = 0;
+
+    function runSearch(query) {
+      const q = query.trim().toLowerCase();
+      searchMatches = [];
+      searchIndex = 0;
+
+      if (!q) {
+        nodeElements.forEach(el => el.classList.remove('search-match', 'search-dim'));
+        searchCount.classList.add('hidden');
+        searchClear.classList.add('hidden');
+        return;
+      }
+
+      searchClear.classList.remove('hidden');
+      NODES.forEach(n => {
+        const hay = `${n.title} ${n.badge} ${n.body} ${(n.details?.location || '')} ${(n.details?.facts || []).join(' ')}`.toLowerCase();
+        const el = nodeElements.get(n.id);
+        if (hay.includes(q)) {
+          searchMatches.push(n);
+          el.classList.add('search-match');
+          el.classList.remove('search-dim');
+        } else {
+          el.classList.remove('search-match');
+          el.classList.add('search-dim');
+        }
+      });
+
+      searchCount.textContent = `${searchMatches.length} found`;
+      searchCount.classList.remove('hidden');
+    }
+
+    searchInput.addEventListener('input', (e) => runSearch(e.target.value));
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && searchMatches.length > 0) {
+        const target = searchMatches[searchIndex % searchMatches.length];
+        searchIndex++;
+        const el = nodeElements.get(target.id);
+        fitBox(target.x - 100, target.y - 80, (el?.offsetWidth || target.w) + 200, (el?.offsetHeight || 160) + 160, 120, true);
+        openDetailCard(target);
+      } else if (e.key === 'Escape') {
+        searchInput.blur();
+      }
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      runSearch('');
+    });
+
+    // Toolbar & Theme & Hide UI
+    document.getElementById('btn-zoom-in').addEventListener('click', () => zoomAt(1.25, window.innerWidth / 2, window.innerHeight / 2, true));
+    document.getElementById('btn-zoom-out').addEventListener('click', () => zoomAt(0.8, window.innerWidth / 2, window.innerHeight / 2, true));
+    document.getElementById('btn-fit').addEventListener('click', () => jumpToZone(0));
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('light');
+    }
+    document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+
+    function toggleMinimap() {
+      const btn = document.getElementById('btn-minimap');
+      const isHidden = minimapContainer.classList.toggle('hidden');
+      btn.classList.toggle('active', !isHidden);
+    }
+    document.getElementById('btn-minimap').addEventListener('click', toggleMinimap);
+
+    let uiHidden = false;
+    function toggleUI() {
+      uiHidden = !uiHidden;
+      document.getElementById('top-toolbar').classList.toggle('hidden', uiHidden);
+      document.getElementById('bottom-bar').classList.toggle('hidden', uiHidden);
+      document.getElementById('btn-restore-ui').classList.toggle('hidden', !uiHidden);
+      if (uiHidden) minimapContainer.classList.add('hidden');
+      else if (document.getElementById('btn-minimap').classList.contains('active')) minimapContainer.classList.remove('hidden');
+    }
+    document.getElementById('btn-hide-ui').addEventListener('click', toggleUI);
+    document.getElementById('btn-restore-ui').addEventListener('click', toggleUI);
+
+    document.querySelectorAll('.zone-jump').forEach(btn => {
+      btn.addEventListener('click', () => jumpToZone(Number(btn.dataset.zone)));
+    });
+
+    // Global Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement === searchInput) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        if (uiHidden) toggleUI();
+        searchInput.focus();
+      } else if (e.key === 'Escape') {
+        closeDetailCard();
+      } else if (e.key === 't' || e.key === 'T') {
+        toggleTheme();
+      } else if (e.key === 'm' || e.key === 'M') {
+        toggleMinimap();
+      } else if (e.key === 'h' || e.key === 'H') {
+        toggleUI();
+      } else if (e.key === '+' || e.key === '=') {
+        zoomAt(1.25, window.innerWidth / 2, window.innerHeight / 2, true);
+      } else if (e.key === '-' || e.key === '_') {
+        zoomAt(0.8, window.innerWidth / 2, window.innerHeight / 2, true);
+      } else if (e.key >= '0' && e.key <= '9') {
+        jumpToZone(Number(e.key));
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      renderEdges();
+      updateMinimap();
+    });
+
+    // =========================================================================
+    // 5. INITIALISE BOARD
+    // =========================================================================
+    window.onload = function () {
+      renderZones();
+      renderNodes();
+      // Wait a frame so DOM node heights are computed before routing SVG arrows
+      requestAnimationFrame(() => {
+        renderEdges();
+        jumpToZone(0);
+      });
+    };
+  </script>
+</body>
+</html>
